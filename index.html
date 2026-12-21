@@ -994,8 +994,8 @@ function start(){
 (async()=>{
   B = FIREBASE_CONFIG ? firebaseBackend(FIREBASE_CONFIG) : demoBackend();
   try{ await B.init(); }
-  catch(err){ B=demoBackend(); await B.init(); toast('Firebase недоступен, включён демо-режим'); }
-  $('modeNote').textContent=B.mode==='firebase'?'Режим: Firebase.':'Демо-режим: SMS не приходят, аккаунты хранятся в этом браузере.';
+  catch(err){ window._fbErr=(err&&err.message)||String(err); B=demoBackend(); await B.init(); toast('Firebase недоступен, включён демо-режим'); }
+  $('modeNote').textContent=B.mode==='firebase'?'Режим: Firebase.':(window._fbErr?'Firebase не запустился: '+window._fbErr:(FIREBASE_CONFIG?'':'Файл firebase-config.js не найден или пустой. ')+'Демо-режим: SMS не приходят, аккаунты хранятся в этом браузере.');
   if(B.mode==='demo'){
     const act=store.get('active',null),pr=act&&store.get('profiles',{})[act];
     if(pr){try{await B.verify('12345',act);me.phone=act;Object.assign(me,pr);start();return}catch(e){}}
